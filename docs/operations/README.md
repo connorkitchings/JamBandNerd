@@ -8,7 +8,7 @@ Active runbooks for operating the JamBandNerd pipeline and website.
 |------|---------|
 | [github_actions.md](github_actions.md) | All GitHub Actions workflows — schedule, triggers, failure policy |
 | [website_delivery.md](website_delivery.md) | Website delivery strategy, Vercel setup, env vars, release versioning |
-| [main_branch_elevation.md](main_branch_elevation.md) | Production gate for `main` — PR policy, required checks, release flow |
+| [main_branch_elevation.md](main_branch_elevation.md) | Production gate for `main` — branching model, PR policy, required checks, release flow |
 | [tourwrangler_fallback.md](tourwrangler_fallback.md) | WSP TourWrangler fallback when EverydayCompanion is unavailable |
 | [streamlit_deploy.md](streamlit_deploy.md) | Historical landing page for Streamlit references (retired product surface) |
 

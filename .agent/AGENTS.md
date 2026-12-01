@@ -66,7 +66,7 @@ Open on demand:
 4. Band-specific collector logic belongs in `src/jambandnerd/data_collection/{band}/`. Per-band predictor classes are allowed under `src/jambandnerd/models/{band}/` (ADR 0001 complete — one precision-optimized model per band in production). Shared infrastructure — `ModelData`, `PredictionModel` ABC, training/eval harness, storage contract — remains band-agnostic.
    - The backend write boundary is `setlist_*` (one row per band per show, no `model_slug`). See ADR 0001 and `docs/reference/schemas/unified_tables.md`.
 5. Prefer the consolidated scripts in `scripts/` over one-off or historical entrypoints.
-6. Never work directly on `main`. Use a feature branch.
+6. Never work directly on `main`. Use a short-lived feature branch off `main` and open one squash-merged PR per change. `main` is the only long-lived branch; do not create `dev` or staging branches (see `docs/operations/main_branch_elevation.md`, "Branching model").
 7. Every logic change needs tests or a documented reason why no tests apply.
 8. Update docs when behavior, workflows, or entrypoints change.
 9. Record a session log in `session_logs/` when a development session materially changes the repo.

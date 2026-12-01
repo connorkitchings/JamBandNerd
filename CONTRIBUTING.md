@@ -9,7 +9,7 @@ JamBandNerd supports both human contributors and AI coding tools. This document 
 
 ## Workflow
 
-1. Create a feature branch. Do not work directly on `main`.
+1. Create a short-lived feature branch off `main` and open one pull request per change; PRs are squash-merged. `main` is the only long-lived branch, so there is no `dev` branch. See the "Branching model" in `docs/operations/main_branch_elevation.md`.
 2. Use documented commands from `README.md` and `docs/user/pipeline_usage.md`.
 3. Make the smallest useful change.
 4. Add or update tests when logic changes.
