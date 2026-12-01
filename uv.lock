@@ -455,6 +455,14 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+docs = [
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extra = ["python"] },
+    { name = "pymdown-extensions" },
+]
+
+[package.dev-dependencies]
 dev = [
     { name = "black" },
     { name = "mypy" },
@@ -463,17 +471,10 @@ dev = [
     { name = "ruff" },
     { name = "types-requests" },
 ]
-docs = [
-    { name = "mkdocs" },
-    { name = "mkdocs-material" },
-    { name = "mkdocstrings", extra = ["python"] },
-    { name = "pymdown-extensions" },
-]
 
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4" },
-    { name = "black", marker = "extra == 'dev'" },
     { name = "certifi", specifier = ">=2026.10.19" },
     { name = "cryptography", specifier = ">=50.0.0" },
     { name = "duckdb", specifier = ">=1.5.4" },
@@ -484,26 +485,31 @@ requires-dist = [
     { name = "mkdocs", marker = "extra == 'docs'" },
     { name = "mkdocs-material", marker = "extra == 'docs'" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'" },
-    { name = "mypy", marker = "extra == 'dev'" },
     { name = "pandas" },
     { name = "playwright", specifier = ">=1.60.0" },
     { name = "psycopg2-binary" },
     { name = "pyarrow" },
     { name = "pyjwt", specifier = ">=2.15.0" },
     { name = "pymdown-extensions", marker = "extra == 'docs'" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.1.1" },
-    { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "python-dotenv" },
     { name = "requests" },
-    { name = "ruff", marker = "extra == 'dev'" },
     { name = "scikit-learn", specifier = ">=1.9.0" },
     { name = "supabase" },
     { name = "tqdm" },
     { name = "typer" },
-    { name = "types-requests", marker = "extra == 'dev'", specifier = ">=2.33.0.20260518" },
     { name = "urllib3", specifier = ">=2.8.0" },
 ]
-provides-extras = ["dev", "docs"]
+provides-extras = ["docs"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "black" },
+    { name = "mypy" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+    { name = "types-requests", specifier = ">=2.33.0.20260518" },
+]
 
 [[package]]
 name = "jinja2"
