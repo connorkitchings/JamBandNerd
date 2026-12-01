@@ -11,6 +11,7 @@ from jambandnerd.models.registry import list_active_bands
 
 WORKFLOW_PATH = Path(".github/workflows/daily-pipeline.yml")
 WEEKLY_CORRECTION_WORKFLOW_PATH = Path(".github/workflows/weekly-correction-sweep.yml")
+DEPENDENCY_AUDIT_WORKFLOW_PATH = Path(".github/workflows/dependency-audit.yml")
 CORRECTION_DETECTOR_PATH = Path(
     "src/jambandnerd/data_collection/correction_detector.py"
 )
@@ -71,6 +72,22 @@ def test_daily_workflow_matrix_and_backtest_windows_match_repo_contract() -> Non
         "daily-pipeline.yml must contain a sync_retained_prediction_corpus "
         "invocation with --window <int>"
     )
+
+
+def test_daily_workflow_schedules_primary_and_backup_crons() -> None:
+    workflow = WORKFLOW_PATH.read_text()
+
+    assert "- cron: '7 17 * * *'" in workflow
+    assert "- cron: '37 21 * * *'" in workflow
+
+
+def test_dependency_audit_workflow_defines_audit_and_report_jobs() -> None:
+    workflow = DEPENDENCY_AUDIT_WORKFLOW_PATH.read_text()
+
+    for job_name in ("pip-audit", "npm-audit", "report-failure"):
+        assert re.search(
+            rf"^  {re.escape(job_name)}:$", workflow, re.MULTILINE
+        ), f"dependency-audit.yml must define job {job_name!r}"
 
 
 def test_daily_workflow_collection_args_pass_through_env_not_interpolation() -> None:

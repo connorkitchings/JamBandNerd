@@ -6,7 +6,7 @@ This repository uses 10 GitHub Actions workflows for pipeline automation, CI qua
 
 | Workflow | File | Schedule | Manual | PR/Push | Bands |
 |----------|------|----------|--------|---------|-------|
-| Daily Data Pipeline | `daily-pipeline.yml` | 18:23 UTC daily | Yes | -- | Daily publishing bands |
+| Daily Data Pipeline | `daily-pipeline.yml` | 17:07 UTC primary, 21:37 UTC backup | Yes | -- | Daily publishing bands |
 | Weekly Correction Sweep | `weekly-correction-sweep.yml` | Tue 13:00-18:00 UTC staggered | Yes | -- | goose, phish, eggy, billy, wsp, um |
 | Fantasy Goose | `fantasy-goose.yml` | After daily pipeline | Yes | -- | goose |
 | Backfill Predictions | `backfill-predictions.yml` | -- | Yes | -- | Active model bands |
@@ -14,7 +14,7 @@ This repository uses 10 GitHub Actions workflows for pipeline automation, CI qua
 | Repo Quality | `repo-quality.yml` | -- | -- | PR + push main | -- |
 | Website Quality | `web-quality.yml` | -- | -- | PR + push main | -- |
 | Hosted Website Smoke | `hosted-web-smoke.yml` | 22:00 UTC daily | Yes | -- | -- |
-| Dependency Audit | `dependency-audit.yml` | Mon 14:00 UTC | Yes | -- | -- |
+| Dependency Audit | `dependency-audit.yml` | Mon 14:00 UTC | Yes | PR + push main (dependency paths) | -- |
 | Test Secrets | `test_secrets.yml` | -- | Yes | -- | -- |
 
 ---
@@ -41,7 +41,11 @@ It uses the `correction_detector.py` module to compare each stored show's setlis
 The primary production workflow. Collects raw data, generates predictions, runs backtests, and validates freshness for the daily publishing bands.
 
 - **Triggers**:
-  - `schedule`: `23 18 * * *` (daily at 18:23 UTC / 2:23 PM ET during DST, 1:23 PM ET otherwise; scheduled off `:00` to reduce GitHub Actions top-of-hour queue delays, and all show-date boundaries use US Eastern time via `current_show_date()` so delayed runs after 00:00 UTC never misclassify same-day US shows as completed)
+  - `schedule`: two crons, both routing to the same daily bands:
+    - Primary `7 17 * * *` (17:07 UTC: 12:07 PM EST / 1:07 PM EDT)
+    - Backup `37 21 * * *` (21:37 UTC: 4:37 PM EST / 5:37 PM EDT)
+
+    Both are off `:00` to reduce GitHub Actions top-of-hour queue delays. Band selection in the `setup` job never reads `github.event.schedule`, so the cron that fired has no effect on which bands run. All show-date boundaries use US Eastern time via `current_show_date()`, so a delayed run after 00:00 UTC never misclassifies a same-day US show as completed. The backup run repeats the full daily pipeline. Fantasy Goose's `workflow_run` gate only plays when Goose predictions were freshly generated, so the backup run is a no-op for Fantasy Goose when the primary run already generated them.
   - `workflow_dispatch` with inputs: `band` (`all` or a single band), `skip_accuracy` (boolean)
 
 - **Steps per band** (parallel matrix):
@@ -228,13 +232,18 @@ Daily smoke test against the live deployed website.
 
 ## Dependency Audit
 
-Weekly security audit of locked Python dependencies.
+Security audit of locked Python and npm dependencies.
 
 - **Triggers**:
   - `schedule`: `0 14 * * 1` (Mondays at 14:00 UTC)
   - `workflow_dispatch`
-- **Steps**: Exports locked requirements via `uv export`, then runs `pip-audit` against them
-- **Timeout**: 20 minutes
+  - `pull_request` and `push` to `main`, filtered to dependency files: `uv.lock`, `pyproject.toml`, `package-lock.json`, `package.json`, `apps/web/package.json`, and `.github/workflows/dependency-audit.yml`
+- **Concurrency**: One run per ref. In-progress runs are cancelled only for `pull_request` events.
+- **Permissions**: `contents: read` at the workflow level. The `report-failure` job adds `issues: write`.
+- **Jobs**:
+  1. `pip-audit` exports locked requirements via `uv export`, then runs `pip-audit --format markdown`. The markdown output is written to `$GITHUB_STEP_SUMMARY` as a CVE table, and the step keeps `pip-audit`'s exit code through `set -o pipefail`. Timeout: 20 minutes.
+  2. `npm-audit` runs `npm ci` at the repo root, then `npm audit --omit=dev --audit-level=high`, failing on high or critical advisories in production dependencies.
+  3. `report-failure` runs only when a `pip-audit` or `npm-audit` job fails, and never on `pull_request`. It ensures the `dependency-audit` label exists, then comments on the open issue carrying that label with the run URL. If no such issue is open, it creates one titled `Dependency audit failing` with a link to the run and the fix: `uv lock --upgrade-package <pkg>` for Python, or `npm audit fix` for npm.
 
 ---
 
