@@ -9,6 +9,20 @@ This runbook documents the production gate for `main`.
 - All production changes merge through pull requests.
 - Passing automation is required before merge.
 
+## Branching model
+
+This repo uses trunk-based development. `main` is the only long-lived branch. There is no `dev` or staging branch.
+
+- Every change starts as a short-lived branch (or git worktree) off the latest `main`, named `<username>/<descriptive-slug>`.
+- Each branch becomes one pull request into `main`, squash-merged. The PR title becomes the commit subject, so it uses the conventional commit format.
+- Independent changes get independent PRs off `main`. Do not stack PRs unless one depends on the other.
+- Merged branches are deleted automatically (the repository setting "Automatically delete head branches" is on). Remove the matching local branch and worktree after merging.
+- Dependabot PRs also target `main`, and each merges only after its checks pass.
+- Safety comes from required checks and Vercel preview deployments before merge, not from a staging branch.
+- A long-lived branch is created only for a change too large to land in one PR, such as a data-model migration. Keep it rebased or merged from `main` often, and delete it once it lands. Use a merge commit, not a squash, to bring such a branch into `main` so the histories do not diverge.
+
+Reasons a `dev` branch was rejected (2026-12-01): checks and previews already gate every PR; squash merges make a `dev` to `main` flow diverge; and the daily pipeline and production deploys run from `main`, so changes parked on `dev` would be easy to forget.
+
 ## GitHub ruleset to apply manually
 
 Create a branch ruleset for `main` with these settings:
