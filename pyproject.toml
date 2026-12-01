@@ -37,6 +37,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+docs = [
+  "mkdocs",
+  "mkdocs-material",
+  "mkdocstrings[python]",
+  "pymdown-extensions",
+]
+
+[dependency-groups]
 dev = [
   "ruff",
   "black",
@@ -44,12 +52,6 @@ dev = [
   "mypy",
   "pytest-cov",
   "types-requests>=2.33.0.20260518",
-]
-docs = [
-  "mkdocs",
-  "mkdocs-material",
-  "mkdocstrings[python]",
-  "pymdown-extensions",
 ]
 
 [project.scripts]

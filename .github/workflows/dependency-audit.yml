@@ -4,9 +4,31 @@ on:
   schedule:
     - cron: "0 14 * * 1"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - package-lock.json
+      - package.json
+      - apps/web/package.json
+      - .github/workflows/dependency-audit.yml
+  push:
+    branches:
+      - main
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - package-lock.json
+      - package.json
+      - apps/web/package.json
+      - .github/workflows/dependency-audit.yml
 
 permissions:
   contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pip-audit:
@@ -38,9 +60,87 @@ jobs:
             --output-file requirements-audit.txt
 
       - name: Audit locked requirements
+        shell: bash
         run: |
-          uv run --with pip-audit python -m pip_audit \
-            -r requirements-audit.txt \
-            --cache-dir .cache/pip-audit \
-            --no-deps \
-            --disable-pip
+          set -o pipefail
+          {
+            echo "## Python dependency audit (pip-audit)"
+            echo
+            uv run --with pip-audit python -m pip_audit \
+              -r requirements-audit.txt \
+              --cache-dir .cache/pip-audit \
+              --no-deps \
+              --disable-pip \
+              --format markdown
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  npm-audit:
+    name: Audit Locked npm Dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Audit npm dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  report-failure:
+    name: Report Audit Failure
+    needs: [pip-audit, npm-audit]
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - name: Open or update the dependency audit issue
+        shell: bash
+        run: |
+          gh label create dependency-audit \
+            --description "Dependency audit failures" \
+            --color D93F0B 2>/dev/null || true
+
+          ISSUE_NUMBER="$(gh issue list --label dependency-audit --state open \
+            --json number --jq '.[0].number // empty')"
+
+          if [[ -n "$ISSUE_NUMBER" ]]; then
+            gh issue comment "$ISSUE_NUMBER" \
+              --body "Dependency audit failed again: $RUN_URL"
+            exit 0
+          fi
+
+          BODY_FILE="$RUNNER_TEMP/dependency-audit-body.md"
+          cat > "$BODY_FILE" <<'EOF'
+          The scheduled or triggered dependency audit failed.
+
+          Fix the vulnerable dependency, then close this issue:
+
+          - Python: `uv lock --upgrade-package <pkg>`
+          - npm: `npm audit fix` (review the lockfile diff before committing)
+
+          The step summary of the failing run lists each advisory.
+          EOF
+          printf '\nFailing run: %s\n' "$RUN_URL" >> "$BODY_FILE"
+
+          gh issue create \
+            --title "Dependency audit failing" \
+            --label dependency-audit \
+            --body-file "$BODY_FILE"

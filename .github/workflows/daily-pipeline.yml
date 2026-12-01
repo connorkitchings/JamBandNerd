@@ -2,7 +2,12 @@ name: Daily Data Pipeline
 
 on:
   schedule:
-    - cron: '23 18 * * *' # Runs daily at 18:23 UTC (2:23 PM ET during DST, 1:23 PM ET otherwise); off :00 to avoid GitHub Actions top-of-hour queue delays
+    # Primary run: 17:07 UTC (12:07 PM EST / 1:07 PM EDT). Off :00 to avoid GitHub Actions top-of-hour queue delays.
+    - cron: '7 17 * * *'
+    # Backup run: 21:37 UTC (4:37 PM EST / 5:37 PM EDT). Both crons route to the same daily bands
+    # (band selection never reads the cron string; see the setup job). Fantasy Goose only plays
+    # when predictions were freshly generated, so its backup-run gate is a no-op.
+    - cron: '37 21 * * *'
   workflow_dispatch:
     inputs:
       band:
