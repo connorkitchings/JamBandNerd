@@ -187,7 +187,7 @@ export function findMissingSetlistShows(
       const rawId = row[idColumn] ?? row.show_id;
       const showId =
         rawId !== undefined && rawId !== null ? String(rawId).trim() : "";
-      const details = buildShowDetails(row);
+      const details = buildShowDetails(row, band);
       const showDate = details.showDate?.trim() ?? "";
       return {
         showId,

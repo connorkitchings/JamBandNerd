@@ -7,6 +7,7 @@
  */
 
 import type { BandSlug, LikelihoodTier } from "@/lib/config";
+import { resolveVenueDisplayName } from "../venue-aliases.ts";
 import type {
   JsonPrediction,
   PredictionRow,
@@ -117,17 +118,20 @@ export function asRecord(value: unknown): Record<string, unknown> | null {
 // Venue field extractors
 // ---------------------------------------------------------------------------
 
-export function getVenueNameFromRow(row: Record<string, unknown> | null): string | null {
+export function getVenueNameFromRow(
+  row: Record<string, unknown> | null,
+  band?: string,
+): string | null {
   if (!row) {
     return null;
   }
 
   if (typeof row.venue_name === "string") {
-    return row.venue_name;
+    return resolveVenueDisplayName(band, row.venue_name);
   }
 
   if (typeof row.venue === "string") {
-    return row.venue;
+    return resolveVenueDisplayName(band, row.venue);
   }
 
   return null;

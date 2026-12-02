@@ -273,7 +273,7 @@ async function loadShowDetailsByDate(
     return {
       status: "ready",
       band,
-      show: buildShowDetails(row),
+      show: buildShowDetails(row, band),
     };
   } catch (error) {
     return failedQuery("getShowDetailsByDate", error);
@@ -335,7 +335,7 @@ async function loadNextShowDetails(
         return {
           status: "ready",
           band: bandState.band,
-          show: buildShowDetails(upcomingRow),
+          show: buildShowDetails(upcomingRow, bandState.band),
         };
       }
     }
@@ -359,7 +359,7 @@ async function loadNextShowDetails(
     return {
       status: "ready",
       band: bandState.band,
-      show: buildShowDetails(row),
+      show: buildShowDetails(row, bandState.band),
     };
   } catch (error) {
     return failedQuery("getNextShowDetails", error);
