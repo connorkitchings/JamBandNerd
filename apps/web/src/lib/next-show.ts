@@ -1,3 +1,5 @@
+import { resolveVenueDisplayName } from "./venue-aliases.ts";
+
 export type ShowDetails = {
   venueName: string | null;
   city: string | null;
@@ -67,9 +69,12 @@ function getVenueRegionFromRow(row: Record<string, unknown> | null): string | nu
   return null;
 }
 
-export function buildShowDetails(row: Record<string, unknown>): ShowDetails {
+export function buildShowDetails(
+  row: Record<string, unknown>,
+  band?: string,
+): ShowDetails {
   return {
-    venueName: getVenueNameFromRow(row),
+    venueName: resolveVenueDisplayName(band, getVenueNameFromRow(row)),
     city: getVenueCityFromRow(row),
     state: getVenueRegionFromRow(row),
     country:

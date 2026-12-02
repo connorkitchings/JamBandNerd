@@ -153,7 +153,7 @@ async function loadRecentAccuracy(
           }
 
           const showMeta = {
-            venueName: getVenueNameFromRow(row),
+            venueName: getVenueNameFromRow(row, band),
             city: getVenueCityFromRow(row),
             state: getVenueRegionFromRow(row),
           };
@@ -187,7 +187,7 @@ async function loadRecentAccuracy(
           }
 
           showMetaByShowDate.set(row.show_date, {
-            venueName: getVenueNameFromRow(row),
+            venueName: getVenueNameFromRow(row, band),
             city: getVenueCityFromRow(row),
             state: getVenueRegionFromRow(row),
           });
