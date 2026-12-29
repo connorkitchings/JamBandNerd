@@ -241,7 +241,7 @@ Security audit of locked Python and npm dependencies.
 - **Concurrency**: One run per ref. In-progress runs are cancelled only for `pull_request` events.
 - **Permissions**: `contents: read` at the workflow level. The `report-failure` job adds `issues: write`.
 - **Jobs**:
-  1. `pip-audit` exports locked requirements via `uv export`, then runs `pip-audit --format markdown`. The markdown output is written to `$GITHUB_STEP_SUMMARY` as a CVE table, and the step keeps `pip-audit`'s exit code through `set -o pipefail`. Timeout: 20 minutes.
+  1. `pip-audit` exports locked requirements via `uv export`, then runs `pip-audit --format markdown`. The markdown output is written to `$GITHUB_STEP_SUMMARY` as a CVE table, and the step keeps `pip-audit`'s exit code through `set -o pipefail`. Currently ignores `CVE-2026-92786` (`lightgbm <= 4.7.0`, no upstream fix released yet; requires loading crafted text models with SHAP `pred_contrib`, which JamBandNerd does not use). Timeout: 20 minutes.
   2. `npm-audit` runs `npm ci` at the repo root, then `npm audit --omit=dev --audit-level=high`, failing on high or critical advisories in production dependencies.
   3. `report-failure` runs only when a `pip-audit` or `npm-audit` job fails, and never on `pull_request`. It ensures the `dependency-audit` label exists, then comments on the open issue carrying that label with the run URL. If no such issue is open, it creates one titled `Dependency audit failing` with a link to the run and the fix: `uv lock --upgrade-package <pkg>` for Python, or `npm audit fix` for npm.
 

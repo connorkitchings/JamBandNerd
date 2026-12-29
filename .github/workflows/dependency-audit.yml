@@ -63,6 +63,10 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          # Temporary ignore: CVE-2026-92786 (lightgbm <= 4.7.0) has no upstream
+          # patched release on PyPI yet. It requires loading a crafted text model
+          # file and calling SHAP pred_contrib, neither of which JamBandNerd uses.
+          # Remove --ignore-vuln once a patched lightgbm release ships.
           {
             echo "## Python dependency audit (pip-audit)"
             echo
@@ -71,6 +75,7 @@ jobs:
               --cache-dir .cache/pip-audit \
               --no-deps \
               --disable-pip \
+              --ignore-vuln CVE-2026-92786 \
               --format markdown
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
